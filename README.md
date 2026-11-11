@@ -6,6 +6,10 @@
   <sub>Open-source software for autonomous driving</sub>
 </h1>
 
+This branch adds [Docker images extended with a VNC environment](docker_vnc/README.md).
+
+---
+
 <p align="center">
 Autoware is the world's leading open-source autonomous driving framework. Autoware provides a comprehensive, production-ready software stack designed to accelerate the commercial deployment of autonomous vehicles across diverse platforms and use cases.
 </p>
