@@ -33,6 +33,7 @@ EXTRA_ARGS=()
 VNC_GEOMETRY="1920x1200"
 VNC_DISPLAY=1
 VNC_PASSWORD="ubuntu"
+NOVNC_PORT=6080
 
 # Paths inside the container
 CONTAINER_DATA_DIR="/home/aw/autoware_data"
@@ -55,6 +56,7 @@ print_help() {
     echo -e "  ${GREEN}--geometry${NC}           VNC desktop resolution WxH (default: 1920x1200)"
     echo -e "  ${GREEN}--display${NC}            VNC display number (default: 1, port: 5901)"
     echo -e "  ${GREEN}--password${NC}           VNC password (default: ubuntu)"
+    echo -e "  ${GREEN}--novnc-port${NC}         Port of the noVNC web client (default: 6080)"
     echo -e "  ${GREEN}--workspace${NC}          Directory to mount into /workspace (default: current directory)"
     echo -e "  ${GREEN}--map-path${NC}           Directory to mount into ${CONTAINER_DATA_DIR}/maps (read-only)"
     echo -e "  ${GREEN}--data-path${NC}          Directory to mount into ${CONTAINER_DATA_DIR}"
@@ -107,6 +109,11 @@ parse_arguments() {
         --password)
             require_value "$1" "$2"
             VNC_PASSWORD="$2"
+            shift
+            ;;
+        --novnc-port)
+            require_value "$1" "$2"
+            NOVNC_PORT="$2"
             shift
             ;;
         --workspace)
@@ -255,9 +262,9 @@ set_docker_args() {
         if [ "$option_net_host" = "true" ]; then
             DOCKER_ARGS+=(--net=host)
         else
-            DOCKER_ARGS+=(-p "${VNC_PORT}:${VNC_PORT}")
+            DOCKER_ARGS+=(-p "${VNC_PORT}:${VNC_PORT}" -p "${NOVNC_PORT}:${NOVNC_PORT}")
         fi
-        DOCKER_ARGS+=(-e VNC_DISPLAY="$VNC_DISPLAY" -e VNC_GEOMETRY="$VNC_GEOMETRY" -e VNC_PASSWORD="$VNC_PASSWORD")
+        DOCKER_ARGS+=(-e VNC_DISPLAY="$VNC_DISPLAY" -e VNC_GEOMETRY="$VNC_GEOMETRY" -e VNC_PASSWORD="$VNC_PASSWORD" -e NOVNC_PORT="$NOVNC_PORT")
     fi
 
     if [ -n "$DATA_PATH" ]; then
@@ -309,6 +316,7 @@ print_info() {
     else
         echo -e "${BLUE}Launching Autoware VNC environment${NC}"
         echo -e "${GREEN}Connect VNC client to:${NC} localhost:${VNC_PORT}  (password: ${VNC_PASSWORD})"
+        echo -e "${GREEN}Or open in a browser:${NC} http://localhost:${NOVNC_PORT}/vnc.html?autoconnect=1&resize=remote"
     fi
     echo -e "${GREEN}IMAGE:${NC} ${IMAGE}"
     echo -e "${GREEN}WORKSPACE PATH(mounted):${NC} ${WORKSPACE_PATH}:/workspace"

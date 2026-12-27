@@ -1,7 +1,8 @@
 # Autoware Docker Images Extended with VNC Environment
 
 These scripts add an XFCE desktop served by TigerVNC on top of the Autoware images,
-so that GUI tools such as RViz can be used through a VNC client (e.g. on macOS).
+so that GUI tools such as RViz can be used through a VNC client (e.g. on macOS)
+or a web browser (noVNC).
 The Autoware images are built from `src/` with the upstream Dockerfiles in `docker/`,
 together with the scenario simulator and the cpcp-lab forks.
 
@@ -67,7 +68,12 @@ docker buildx bake -f docker/docker-bake.hcl -f docker_vnc/docker-bake.hcl --loa
 ./docker_vnc/run.sh --devel
 ```
 
-Then connect a VNC client to `localhost:5901` (password: `ubuntu`).
+Then connect a VNC client to `localhost:5901` (password: `ubuntu`),
+or open <http://localhost:6080/vnc.html?autoconnect=1&resize=remote> in a web browser (noVNC).
+With `resize=remote`, the desktop follows the size of the browser window.
+
+The connections are not encrypted. To use the desktop from another machine,
+forward the port over SSH (e.g. `ssh -L 6080:localhost:6080 HOST`) rather than exposing it.
 A terminal opened on the desktop has the ROS 2 and Autoware environment set up.
 
 ### Mounted directories
@@ -122,6 +128,7 @@ Without `--launch`, arguments after `--` are run as the command in the container
 | `--geometry WxH`      | VNC desktop resolution (default: `1920x1200`)                |
 | `--display N`         | VNC display number; the port is `5900 + N` (default: `1`)   |
 | `--password PASS`     | VNC password (default: `ubuntu`)                             |
+| `--novnc-port PORT`   | Port of the noVNC web client (default: `6080`)              |
 | `--x11`               | Use the host X server instead of VNC (Linux only)            |
 | `--no-nvidia`         | Disable NVIDIA GPU support (default on macOS)                |
 | `--image IMAGE`       | Use another Docker image                                    |

@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 # check=skip=InvalidDefaultArgInFrom,UndefinedVar
-# Adds an XFCE desktop served by TigerVNC on top of an Autoware image.
+# Adds an XFCE desktop served by TigerVNC (and noVNC for web browsers) on top
+# of an Autoware image.
 # Build with docker_vnc/docker-bake.hcl, which sets BASE_IMAGE.
 ARG BASE_IMAGE
 
@@ -20,7 +21,10 @@ RUN --mount=type=cache,id=apt-cache-${ROS_DISTRO},target=/var/cache/apt,sharing=
     dbus-x11 \
     tigervnc-standalone-server \
     tigervnc-common \
-    tigervnc-tools
+    tigervnc-tools \
+    novnc \
+    python3-websockify && \
+    ln -sf vnc.html /usr/share/novnc/index.html
 
 # Desktop settings for the aw user. The entrypoint's usermod also updates
 # the ownership of these files when it remaps the UID.
@@ -41,5 +45,5 @@ COPY --chmod=755 docker_vnc/files/start-vnc.sh /usr/local/bin/start-vnc.sh
 # Keep the upstream entrypoint: it runs as root, remaps the aw user to
 # HOST_UID/HOST_GID, tunes the network for DDS, and drops to aw.
 USER root
-EXPOSE 5901
+EXPOSE 5901 6080
 CMD ["/usr/local/bin/start-vnc.sh"]
