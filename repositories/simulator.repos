@@ -1,7 +1,5 @@
 repositories:
   simulator/scenario_simulator:
     type: git
-    #url: https://github.com/tier4/scenario_simulator_v2.git
-    #version: 22.0.0
     url: https://github.com/cpcp-lab/scenario_simulator_v2.git
-    version: 30bdf97d6cffbc48e361f9c19a3fd10e9ce132ba
+    version: aa4701850ce3f809a87a3490e69c59c6164e9a55
