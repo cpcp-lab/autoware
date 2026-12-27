@@ -1,25 +1,33 @@
 # Autoware Docker Images Extended with VNC Environment
 
-These scripts add an XFCE desktop served by TigerVNC on top of the official Autoware images,
+These scripts add an XFCE desktop served by TigerVNC on top of the Autoware images,
 so that GUI tools such as RViz can be used through a VNC client (e.g. on macOS).
+The Autoware images are built from `src/` with the upstream Dockerfiles in `docker/`,
+together with the scenario simulator and the cpcp-lab forks.
 
 Run all commands from the repository root.
 
 ## Images
 
-| Image (`ghcr.io/cpcp-lab/autoware:`)  | Base image (`ghcr.io/autowarefoundation/autoware:`) | Notes                                 |
-| ------------------------------------- | --------------------------------------------------- | ------------------------------------- |
-| `universe-vnc-jazzy-2.0.0`            | `universe-jazzy-2.0.0`                              | Runtime, no CUDA                      |
-| `universe-cuda-vnc-jazzy-2.0.0`       | `universe-cuda-jazzy-2.0.0`                         | Runtime, CUDA                         |
-| `universe-devel-vnc-jazzy-2.0.0`      | `universe-devel-jazzy-2.0.0`                        | Devel (build tools included), no CUDA |
-| `universe-devel-cuda-vnc-jazzy-2.0.0` | `universe-devel-cuda-jazzy-2.0.0`                   | Devel (build tools included), CUDA    |
+| Image (`ghcr.io/cpcp-lab/autoware:`)  | Base target (`docker/docker-bake.hcl`) | Notes                                 |
+| ------------------------------------- | -------------------------------------- | ------------------------------------- |
+| `universe-vnc-jazzy-2.1.1`            | `universe`                             | Runtime, no CUDA                      |
+| `universe-cuda-vnc-jazzy-2.1.1`       | `universe-cuda`                        | Runtime, CUDA                         |
+| `universe-devel-vnc-jazzy-2.1.1`      | `universe-devel`                       | Devel (build tools included), no CUDA |
+| `universe-devel-cuda-vnc-jazzy-2.1.1` | `universe-devel-cuda`                  | Devel (build tools included), CUDA    |
 
-The version (`2.0.0`) is set by `AUTOWARE_VERSION` in `docker_vnc/docker-bake.hcl` and in `docker_vnc/run.sh`.
+The version (`2.1.1`) is set by `AUTOWARE_VERSION` in `docker_vnc/docker-bake.hcl` and in `docker_vnc/run.sh`.
 
 ## Build
 
 `build.sh` runs `docker buildx bake` with `docker/docker-bake.hcl` and `docker_vnc/docker-bake.hcl`.
-By default, the VNC layer is added on top of the pre-built images on GHCR, which takes only a few minutes.
+By default, the base images are built from `src/` (this takes hours the first time; later builds reuse the build cache).
+Import the repositories first:
+
+```bash
+vcs import src < repositories/autoware.repos
+vcs import src < repositories/simulator.repos
+```
 
 ```bash
 # Runtime image with CUDA (default)
@@ -30,26 +38,18 @@ By default, the VNC layer is added on top of the pre-built images on GHCR, which
 
 # Devel image without CUDA
 ./docker_vnc/build.sh --devel --no-cuda
-
-# Both the CUDA and non-CUDA runtime images
-./docker_vnc/build.sh --all
 ```
 
-| Option           | Description                                                              |
-| ---------------- | ------------------------------------------------------------------------ |
-| `--no-cuda`      | Build the image without CUDA (default: with CUDA)                         |
-| `--all`          | Build both the CUDA and non-CUDA images                                   |
-| `--devel`        | Build the devel image instead of the runtime image                        |
-| `--local-source` | Build Autoware from `src/` instead of using the images on GHCR            |
-| `--platform`     | `linux/amd64` or `linux/arm64` (default: current platform)                |
-| `--ros-distro`   | ROS distribution (default: `jazzy`)                                       |
+| Option                | Description                                                                                         |
+| --------------------- | --------------------------------------------------------------------------------------------------- |
+| `--no-cuda`           | Build the image without CUDA (default: with CUDA)                                                   |
+| `--devel`             | Build the devel image instead of the runtime image                                                  |
+| `--use-upstream-base` | Use the pre-built upstream images (`ghcr.io/autowarefoundation/autoware:<target>-jazzy-2.1.1`) as the base instead of building it from `src/` |
+| `--platform`          | `linux/amd64` or `linux/arm64` (default: current platform)                                          |
+| `--ros-distro`        | ROS distribution (default: `jazzy`)                                                                 |
 
-To build Autoware itself from source (this takes hours), import the repositories first:
-
-```bash
-vcs import src < repositories/autoware.repos
-./docker_vnc/build.sh --local-source
-```
+With `--use-upstream-base`, the build takes only a few minutes,
+but the images include neither the scenario simulator nor the cpcp-lab forks.
 
 The bake targets can also be used directly:
 

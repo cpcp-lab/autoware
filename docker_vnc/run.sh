@@ -10,7 +10,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Autoware version of the images (keep in sync with docker_vnc/docker-bake.hcl)
-AUTOWARE_VERSION="2.0.0"
+AUTOWARE_VERSION="2.1.1"
 
 # Default values
 option_no_nvidia=false

@@ -14,9 +14,8 @@ WORKSPACE_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
 
 # Default values
 option_no_cuda=false
-option_all=false
 option_devel=false
-option_local_source=false
+option_upstream_base=false
 option_platform=""
 option_ros_distro=""
 
@@ -26,9 +25,10 @@ print_help() {
     echo -e "Options:"
     echo -e "  ${GREEN}--help/-h${NC}         Display this help message"
     echo -e "  ${GREEN}--no-cuda${NC}         Build the image without CUDA (default: with CUDA)"
-    echo -e "  ${GREEN}--all${NC}             Build both the CUDA and non-CUDA images"
     echo -e "  ${GREEN}--devel${NC}           Build the devel image instead of the runtime image"
-    echo -e "  ${GREEN}--local-source${NC}    Build Autoware from src/ instead of using the images on GHCR"
+    echo -e "  ${GREEN}--use-upstream-base${NC}  Use the pre-built upstream images on GHCR (ghcr.io/autowarefoundation)"
+    echo -e "                       as the base instead of building it from src/"
+    echo -e "                       (the scenario simulator and the cpcp-lab forks are not included)"
     echo -e "  ${GREEN}--platform${NC}        Target platform: linux/amd64 or linux/arm64 (default: current platform)"
     echo -e "  ${GREEN}--ros-distro${NC}      ROS distribution (default: jazzy)"
     echo -e ""
@@ -55,14 +55,11 @@ parse_arguments() {
         --no-cuda)
             option_no_cuda=true
             ;;
-        --all)
-            option_all=true
-            ;;
         --devel)
             option_devel=true
             ;;
-        --local-source)
-            option_local_source=true
+        --use-upstream-base)
+            option_upstream_base=true
             ;;
         --platform)
             require_value "$1" "$2"
@@ -87,16 +84,12 @@ parse_arguments() {
 # Select the bake target
 set_target() {
     if [ "$option_devel" = "true" ]; then
-        variant="devel"
         prefix="universe-devel"
     else
-        variant="runtime"
         prefix="universe"
     fi
 
-    if [ "$option_all" = "true" ]; then
-        target="vnc-${variant}"
-    elif [ "$option_no_cuda" = "true" ]; then
+    if [ "$option_no_cuda" = "true" ]; then
         target="${prefix}-vnc"
     else
         target="${prefix}-cuda-vnc"
@@ -116,9 +109,12 @@ check_platform() {
 
 # Check that the sources exist when building from src/
 check_sources() {
-    if [ "$option_local_source" = "true" ] &&
+    if [ "$option_upstream_base" = "false" ] &&
         [ -z "$(find "$WORKSPACE_ROOT/src" -mindepth 1 -maxdepth 1 -type d 2>/dev/null)" ]; then
-        echo -e "${RED}No source repositories in src/.${NC} Run first: vcs import src < repositories/autoware.repos"
+        echo -e "${RED}No source repositories in src/.${NC} Run first:"
+        echo "  vcs import src < repositories/autoware.repos"
+        echo "  vcs import src < repositories/simulator.repos"
+        echo "Or use --use-upstream-base to build on top of the pre-built upstream images."
         exit 1
     fi
 }
@@ -128,10 +124,10 @@ build_images() {
     # https://github.com/docker/buildx/issues/484
     export BUILDKIT_STEP_LOG_MAX_SIZE=10000000
 
-    if [ "$option_local_source" = "true" ]; then
-        export VNC_BASE_SOURCE=local
-    else
+    if [ "$option_upstream_base" = "true" ]; then
         export VNC_BASE_SOURCE=registry
+    else
+        export VNC_BASE_SOURCE=local
     fi
     if [ -n "$option_ros_distro" ]; then
         export ROS_DISTRO="$option_ros_distro"

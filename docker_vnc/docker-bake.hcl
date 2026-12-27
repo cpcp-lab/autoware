@@ -7,16 +7,18 @@
 //
 // Groups: vnc-devel (devel images), vnc-runtime (runtime images), vnc (all).
 //
-// By default the VNC layer is added on top of the pre-built images on GHCR.
-// Set VNC_BASE_SOURCE=local to build the base images from src/ instead
-// (run `vcs import src < repositories/autoware.repos` first):
+// By default the base images are built from src/ with the upstream targets
+// (run `vcs import src < repositories/autoware.repos` and
+// `vcs import src < repositories/simulator.repos` first).
+// Set VNC_BASE_SOURCE=registry to add the VNC layer on top of the pre-built
+// upstream images on GHCR instead:
 //
-//   VNC_BASE_SOURCE=local docker buildx bake -f docker/docker-bake.hcl -f docker_vnc/docker-bake.hcl --load universe-devel-cuda-vnc
+//   VNC_BASE_SOURCE=registry docker buildx bake -f docker/docker-bake.hcl -f docker_vnc/docker-bake.hcl --load universe-devel-cuda-vnc
 
-// Where the base image comes from: "registry" (pull from VNC_BASE_REGISTRY)
-// or "local" (build the upstream target from src/).
+// Where the base image comes from: "local" (build the upstream target from src/)
+// or "registry" (pull from VNC_BASE_REGISTRY).
 variable "VNC_BASE_SOURCE" {
-  default = "registry"
+  default = "local"
   validation {
     condition     = contains(["registry", "local"], VNC_BASE_SOURCE)
     error_message = "VNC_BASE_SOURCE must be \"registry\" or \"local\"."
@@ -33,10 +35,10 @@ variable "VNC_REGISTRY" {
 }
 
 // Autoware version of this repository. Used for both the tags of the base
-// images pulled from GHCR and the tags of the VNC images.
+// images pulled from GHCR (VNC_BASE_SOURCE=registry) and the tags of the VNC images.
 // Keep in sync with AUTOWARE_VERSION in docker_vnc/run.sh.
 variable "AUTOWARE_VERSION" {
-  default = "2.0.0"
+  default = "2.1.1"
 }
 
 // Named context for the base image of a VNC target.
