@@ -16,6 +16,8 @@ Run all commands from the repository root.
 | `universe-cuda-vnc-jazzy-2.1.1`       | `universe-cuda`                        | Runtime, CUDA                         |
 | `universe-devel-vnc-jazzy-2.1.1`      | `universe-devel`                       | Devel (build tools included), no CUDA |
 | `universe-devel-cuda-vnc-jazzy-2.1.1` | `universe-devel-cuda`                  | Devel (build tools included), CUDA    |
+| `universe-tt02-vnc-jazzy-2.1.1`       | `universe`                             | Runtime, no CUDA, TT-02 car           |
+| `universe-devel-tt02-vnc-jazzy-2.1.1` | `universe-devel`                       | Devel, no CUDA, TT-02 car             |
 
 The version (`2.1.1`) is set by `AUTOWARE_VERSION` in `docker_vnc/docker-bake.hcl` and in `docker_vnc/run.sh`.
 
@@ -46,6 +48,8 @@ vcs import src < repositories/simulator.repos
 | `--no-cuda`           | Build the image without CUDA (default: with CUDA)                                                   |
 | `--devel`             | Build the devel image instead of the runtime image                                                  |
 | `--use-upstream-base` | Use the pre-built upstream images (`ghcr.io/autowarefoundation/autoware:<target>-jazzy-2.1.1`) as the base instead of building it from `src/` |
+| `--tt02`              | Add the packages of the TT-02 car (always without CUDA)                                             |
+| `--base IMAGE`        | Use an existing image as the base, e.g. a VNC image built before, instead of building Autoware from `src/` |
 | `--platform`          | `linux/amd64` or `linux/arm64` (default: current platform)                                          |
 | `--ros-distro`        | ROS distribution (default: `jazzy`)                                                                 |
 
@@ -109,6 +113,48 @@ To talk to ROS nodes on the host, use this configuration together with the host 
 # Modify cyclonedds-lb-docker.xml according to your network environment
 ./docker_vnc/run.sh --net-host --domain-id 25 --dds-config docker_vnc/cyclonedds-lb-docker.xml
 ```
+
+### TT-02 planning simulator with the interface to the VESC
+
+The images built with `--tt02` (stage `tt02` of the [`Dockerfile`](Dockerfile)) simulate the TT-02 car through
+the nodes that run on the real one, up to the commands to the VESC:
+
+```text
+Autoware -> tt02_vehicle_interface -> ackermann_mux -> ackermann_to_vesc -> simulated car
+   ^------------------- pose, speed, steering angle -------------------------------'
+```
+
+The packages in [`repositories/tt02.repos`](../repositories/tt02.repos) are downloaded during the build.
+`src/` must contain `autoware_launch`, for the vehicle model and the sensor kit.
+
+```bash
+# Build on an existing VNC image (without --base, Autoware is built from src/)
+./docker_vnc/build.sh --devel --tt02 --base ghcr.io/cpcp-lab/autoware:universe-devel-vnc-jazzy-2.1.1
+
+# Run. On macOS, add: --dds-config docker_vnc/cyclonedds-small-rcvbuf.xml
+./docker_vnc/run.sh --image ghcr.io/cpcp-lab/autoware:universe-devel-tt02-vnc-jazzy-2.1.1 \
+  --launch docker_vnc/launch/ps_tt02.launch.py -- use_vehicle_interface:=true
+```
+
+To drive, set the initial pose and the goal, enable "Autoware Control", and select "Auto".
+
+By default, the steering parameters are not those of the car, whose provisional values do not allow it to
+follow the curves of `ishii_room_wide`. To use the file of the car, add
+`vesc_param_file:=/opt/tt02/tt02_vehicle_interface/share/tt02_vehicle_interface/config/vesc.param.yaml`.
+
+After changing `src/tt02`, the vehicle model or the sensor kit, build the image again. Autoware is not rebuilt.
+
+### Connecting to Autoware on another computer
+
+The images contain [`zenoh-bridge-ros2dds`](https://github.com/eclipse-zenoh/zenoh-plugin-ros2dds), which
+carries the ROS topics and services over one TCP connection. It also works on macOS, where DDS cannot
+reach other computers from the container. In a terminal on the desktop:
+
+```bash
+zenoh-bridge-ros2dds -e tcp/<IP address>:7447
+```
+
+The same bridge must be listening on the other computer; see [`docker_tt02`](../docker_tt02/README.md).
 
 ### Running a launch file at startup
 

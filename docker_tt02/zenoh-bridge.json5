@@ -1,0 +1,32 @@
+// Zenoh bridge on the car. The operator PC connects to it over Wi-Fi:
+//   zenoh-bridge-ros2dds -e tcp/<IP address of the car>:7447
+// There is no authentication: use a network that only trusted computers can join.
+{
+  mode: "router",
+  listen: { endpoints: ["tcp/0.0.0.0:7447"] },
+  scouting: { multicast: { enabled: false } },
+  plugins: {
+    ros2dds: {
+      // Drop data when the Wi-Fi is slow, rather than blocking the nodes on the car.
+      reliable_routes_blocking: false,
+      // Topics are sent only while a node on the PC subscribes to them.
+      // Regular expressions that match the whole name:
+      deny: {
+        // not sent to the PC
+        publishers: [
+          "/sensing/lidar/.*",
+          "/livox/.*",
+          "/sensing/camera/.*/image_(raw|rect_color)",
+        ],
+        // not accepted from the PC, e.g. when a simulator is running there by mistake
+        subscribers: [
+          "/control/command/.*",
+          "/control/trajectory_follower/control_cmd",
+          "/(localization|sensing|vehicle)/.*",
+          "/(tf|tf_static|clock)",
+          "/vesc/.*",
+        ],
+      },
+    },
+  },
+}

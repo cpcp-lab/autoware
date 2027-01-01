@@ -1,0 +1,10 @@
+# Used instead of the .dockerignore of the repository, which excludes the TT-02 sources.
+# Every file copied by docker_vnc/Dockerfile must be listed here.
+*
+!docker_vnc/files
+!docker_vnc/launch/ps_tt02.launch.py
+!repositories/tt02.repos
+!src/tt02
+!src/launcher/autoware_launch/vehicle/tt02_vehicle_launch
+!src/launcher/autoware_launch/sensor_kit/simple_sensor_kit_launch
+**/__pycache__

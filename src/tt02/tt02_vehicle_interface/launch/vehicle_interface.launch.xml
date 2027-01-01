@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launch>
+  <arg name="vesc_param_file" default="$(find-pkg-share tt02_vehicle_interface)/config/vesc.param.yaml"/>
+  <arg name="vehicle_interface_param_file" default="$(find-pkg-share tt02_vehicle_interface)/config/vehicle_interface.param.yaml"/>
+  <arg name="ackermann_mux_param_file" default="$(find-pkg-share tt02_vehicle_interface)/config/ackermann_mux.param.yaml"/>
+  <arg name="launch_vesc_driver" default="true" description="false to test without the VESC"/>
+
+  <group>
+    <push-ros-namespace namespace="vesc"/>
+    <!-- Autoware <-> VESC -->
+    <node pkg="tt02_vehicle_interface" exec="tt02_vehicle_interface_node" output="both" respawn="true" respawn_delay="1.0">
+      <param from="$(var vesc_param_file)"/>
+      <param from="$(var vehicle_interface_param_file)"/>
+    </node>
+    <!-- drive (Autoware) or teleop (joystick, priority) -> ackermann_cmd -->
+    <node pkg="ackermann_mux" exec="ackermann_mux" name="ackermann_mux" output="both">
+      <param from="$(var ackermann_mux_param_file)"/>
+    </node>
+    <!-- ackermann_cmd -> commands/motor/speed, commands/servo/position -->
+    <node pkg="vesc_ackermann" exec="ackermann_to_vesc_node" name="ackermann_to_vesc_node" output="both">
+      <param from="$(var vesc_param_file)"/>
+    </node>
+    <node pkg="vesc_driver" exec="vesc_driver_node" name="vesc_driver_node" output="both" if="$(var launch_vesc_driver)">
+      <param from="$(var vesc_param_file)"/>
+    </node>
+  </group>
+</launch>

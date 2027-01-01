@@ -1,0 +1,28 @@
+# Used in simulation instead of vesc.param.yaml of tt02_vehicle_interface. The only difference is
+# steering_angle_to_servo_gain: with its provisional value there, the range of the servo limits the
+# steering to -0.26 rad, which is not enough for the curves of the map. Here it allows +-0.4 rad.
+# To be replaced by the values measured on the car.
+/**:
+  ros__parameters:
+    # erpm = speed_to_erpm_gain * speed [m/s] + speed_to_erpm_offset
+    speed_to_erpm_gain: 4614.0
+    speed_to_erpm_offset: 0.0
+    # servo position (0 to 1) = steering_angle_to_servo_gain * angle [rad] + steering_angle_to_servo_offset
+    steering_angle_to_servo_gain: -0.79
+    steering_angle_to_servo_offset: 0.5304
+
+    port: /dev/ttyACM0
+    # Limits of vesc_driver_node. About 1 m/s with the gain above, also for the joystick.
+    speed_min: -4614.0
+    speed_max: 4614.0
+    servo_min: 0.15
+    servo_max: 0.85
+    # Not used: the motor is controlled by speed only.
+    duty_cycle_min: 0.0
+    duty_cycle_max: 0.0
+    current_min: 0.0
+    current_max: 0.0
+    brake_min: 0.0
+    brake_max: 0.0
+    position_min: 0.0
+    position_max: 0.0

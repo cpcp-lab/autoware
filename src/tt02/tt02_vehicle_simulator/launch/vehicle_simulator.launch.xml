@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launch>
+  <!-- Autoware -> tt02_vehicle_interface -> ackermann_mux -> ackermann_to_vesc_node -> simulated car -->
+  <arg name="vesc_param_file" default="$(find-pkg-share tt02_vehicle_simulator)/config/vesc.param.yaml"/>
+  <arg name="vehicle_simulator_param_file" default="$(find-pkg-share tt02_vehicle_simulator)/config/vehicle_simulator.param.yaml"/>
+
+  <include file="$(find-pkg-share tt02_vehicle_interface)/launch/vehicle_interface.launch.xml">
+    <arg name="vesc_param_file" value="$(var vesc_param_file)"/>
+    <arg name="launch_vesc_driver" value="false"/>
+  </include>
+
+  <node pkg="tt02_vehicle_simulator" exec="tt02_vehicle_simulator_node.py" name="tt02_vehicle_simulator" namespace="vesc" output="both">
+    <param from="$(var vesc_param_file)"/>
+    <param from="$(var vehicle_simulator_param_file)"/>
+  </node>
+</launch>

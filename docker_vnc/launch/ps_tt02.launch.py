@@ -5,6 +5,9 @@ read, only the listed values are replaced, and the result is passed as a tempora
 
 Usage: ros2 launch /workspace/docker_vnc/launch/ps_tt02.launch.py [map_path:=<dir>]
 Other arguments of planning_simulator.launch.xml (e.g. rviz:=false) can be given as well.
+
+use_vehicle_interface:=true replaces the standard simulated vehicle by the nodes of the real car up to
+the VESC, and a simulated car that receives the commands to the VESC (stage tt02 of docker_vnc/Dockerfile).
 """
 
 import os
@@ -211,6 +214,9 @@ def launch_setup(context):
     output_dir = tempfile.mkdtemp(prefix="tt02_params_")
     vehicle_model = LaunchConfiguration("vehicle_model")
     stop_outside_lane = LaunchConfiguration("stop_outside_lane").perform(context) == "true"
+    use_vehicle_interface = (
+        LaunchConfiguration("use_vehicle_interface").perform(context) == "true"
+    )
     SIMULATOR_OVERRIDES["path_optimizer_param_path"][2][
         "option.enable_outside_drivable_area_stop"
     ] = stop_outside_lane
@@ -227,6 +233,7 @@ def launch_setup(context):
                     # component_control.launch.xml fixes the path of pid.param.yaml,
                     # so the control pipeline is launched separately below.
                     "launch_control": "false",
+                    "launch_dummy_vehicle": "false" if use_vehicle_interface else "true",
                     "rviz_config": rewrite_rviz_config(output_dir),
                     **rewrite(SIMULATOR_OVERRIDES, output_dir),
                 },
@@ -250,7 +257,19 @@ def launch_setup(context):
             ),
         ]
     )
-    return [simulator, control]
+    actions = [simulator, control]
+    if use_vehicle_interface:
+        # Always given: the empty value of this file would hide the default of the included one.
+        vesc_param_file = LaunchConfiguration("vesc_param_file").perform(context) or os.path.join(
+            get_package_share_directory("tt02_vehicle_simulator"), "config/vesc.param.yaml"
+        )
+        vehicle = include(
+            "tt02_vehicle_simulator",
+            "launch/vehicle_simulator.launch.xml",
+            {"vesc_param_file": vesc_param_file},
+        )
+        actions.append(GroupAction([vehicle]))
+    return actions
 
 
 def generate_launch_description():
@@ -266,6 +285,18 @@ def generate_launch_description():
                 default_value="true",
                 choices=["true", "false"],
                 description="stop before the vehicle footprint leaves the drivable area",
+            ),
+            DeclareLaunchArgument(
+                "use_vehicle_interface",
+                default_value="false",
+                choices=["true", "false"],
+                description="simulate the car with tt02_vehicle_interface and the nodes for the VESC",
+            ),
+            DeclareLaunchArgument(
+                "vesc_param_file",
+                default_value="",
+                description="parameters of the VESC with use_vehicle_interface:=true "
+                "(default: the file of tt02_vehicle_simulator)",
             ),
             OpaqueFunction(function=launch_setup),
         ]

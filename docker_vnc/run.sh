@@ -296,7 +296,8 @@ set_command() {
             launch_cmd="$launch_cmd $(printf '%q ' "${EXTRA_ARGS[@]}")"
         fi
         # Keep a shell after the launch exits
-        COMMAND=(/bin/bash -c "source /opt/autoware/setup.bash && ${launch_cmd}; exec /bin/bash")
+        # /opt/tt02 exists only in the images of the TT-02 car
+        COMMAND=(/bin/bash -c "source /opt/autoware/setup.bash && { [ ! -f /opt/tt02/setup.bash ] || source /opt/tt02/setup.bash; } && ${launch_cmd}; exec /bin/bash")
     elif [ ${#EXTRA_ARGS[@]} -gt 0 ]; then
         COMMAND=("${EXTRA_ARGS[@]}")
     else

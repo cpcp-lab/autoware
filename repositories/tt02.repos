@@ -1,0 +1,16 @@
+# Additional repositories to run the real TT-02 car.
+# Import them after autoware.repos:
+#   vcs import src < repositories/tt02.repos
+repositories:
+  # Driver of the VESC (drive motor and steering servo). Branch jazzy.
+  vehicle/external/vesc:
+    type: git
+    url: https://github.com/f1tenth/vesc.git
+    version: 1bc8251296abb3936da5f30821b6311d67e861b7
+  # Selects the command of the joystick or of Autoware. Branch foxy-devel, as in f1tenth_system.
+  vehicle/external/ackermann_mux:
+    type: git
+    url: https://github.com/f1tenth/ackermann_mux.git
+    version: b3c0b083ac03aa8c648537d7e4d22608fcd3440c
+  # livox_ros_driver2 is not listed on purpose: it has no package.xml until its own build.sh is run,
+  # so it makes colcon build fail. See src/tt02/README.md.

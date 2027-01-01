@@ -16,6 +16,7 @@ WORKSPACE_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
 option_no_cuda=false
 option_devel=false
 option_upstream_base=false
+option_tt02=false
 option_platform=""
 option_ros_distro=""
 
@@ -29,6 +30,9 @@ print_help() {
     echo -e "  ${GREEN}--use-upstream-base${NC}  Use the pre-built upstream images on GHCR (ghcr.io/autowarefoundation)"
     echo -e "                       as the base instead of building it from src/"
     echo -e "                       (the scenario simulator and the cpcp-lab forks are not included)"
+    echo -e "  ${GREEN}--tt02${NC}            Add the packages of the TT-02 car (always without CUDA)"
+    echo -e "  ${GREEN}--base${NC}            Existing image to use as the base, e.g. a VNC image built before,"
+    echo -e "                       instead of building Autoware from src/"
     echo -e "  ${GREEN}--platform${NC}        Target platform: linux/amd64 or linux/arm64 (default: current platform)"
     echo -e "  ${GREEN}--ros-distro${NC}      ROS distribution (default: jazzy)"
     echo -e ""
@@ -60,6 +64,14 @@ parse_arguments() {
             ;;
         --use-upstream-base)
             option_upstream_base=true
+            ;;
+        --tt02)
+            option_tt02=true
+            ;;
+        --base)
+            require_value "$1" "$2"
+            export VNC_BASE_IMAGE="$2"
+            shift
             ;;
         --platform)
             require_value "$1" "$2"
@@ -93,6 +105,9 @@ set_target() {
         target="${prefix}-vnc"
     else
         target="${prefix}-cuda-vnc"
+    fi
+    if [ "$option_tt02" = "true" ]; then
+        target="${prefix}-tt02-vnc"
     fi
 }
 
@@ -139,7 +154,7 @@ build_images() {
     fi
 
     echo "Target: $target"
-    echo "Base image source: $VNC_BASE_SOURCE"
+    echo "Base image source: ${VNC_BASE_IMAGE:-$VNC_BASE_SOURCE}"
     echo "Platform: ${option_platform:-current}"
 
     # The upstream bake targets use the current directory as the build context

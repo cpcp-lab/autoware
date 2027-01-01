@@ -1,0 +1,6 @@
+# Used instead of the .dockerignore of the repository, which excludes the TT-02 sources.
+*
+!docker_tt02
+!repositories/tt02.repos
+!src/tt02
+**/__pycache__

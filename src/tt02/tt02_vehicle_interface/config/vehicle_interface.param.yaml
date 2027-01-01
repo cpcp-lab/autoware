@@ -1,0 +1,18 @@
+/**:
+  ros__parameters:
+    rate: 50.0 # [Hz]
+    wheel_base: 0.257 # [m], as in vehicle_info.param.yaml
+
+    # Limits of the commands from Autoware. The joystick is limited by vesc.param.yaml only.
+    max_speed: 0.6 # [m/s]
+    max_accel: 1.0 # [m/s^2]
+    max_decel: 2.0 # [m/s^2], also used to stop when something is wrong
+    max_steering_angle: 0.4 # [rad]
+
+    # The servo does not report its angle, which is estimated from the command.
+    steering_time_constant: 0.1 # [s] PROVISIONAL: measure
+    max_steering_rate: 3.4 # [rad/s] PROVISIONAL: measure
+
+    command_timeout: 0.3 # [s] stop without control commands for this time
+    telemetry_timeout: 0.3 # [s] leave the autonomous mode without data from the VESC for this time
+    manual_timeout: 0.5 # [s] the joystick is in use until this time after its last message

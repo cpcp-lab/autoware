@@ -16,6 +16,12 @@ src/**/*.md
 !src/**/systemd/README.md
 src/**/*.svg
 
+# Ignore the TT-02 packages, which docker_tt02 and docker_vnc build on top of the universe image.
+# Otherwise every change in them would rebuild the whole Autoware.
+src/tt02
+src/vehicle/external/vesc
+src/vehicle/external/ackermann_mux
+
 # Ignore generated files by colcon
 build
 install

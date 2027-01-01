@@ -1,0 +1,9 @@
+/**:
+  ros__parameters:
+    wheel_base: 0.257 # [m]
+    # Response of the car. PROVISIONAL: measure
+    speed_time_constant: 0.05 # [s]
+    speed_delay: 0.0 # [s]
+    steering_time_constant: 0.1 # [s]
+    steering_delay: 0.0 # [s]
+    vesc_timeout: 1.0 # [s] stop without commands for this time, as set in VESC Tool

@@ -4,3 +4,9 @@
 # EXCEPT: Re-include the necessary files.
 !README.md
 !.gitignore
+
+# Packages for the TT-02 car, which are managed in this repository.
+!/tt02/
+!/tt02/**
+/tt02/**/__pycache__/
+/tt02/**/*.pyc
