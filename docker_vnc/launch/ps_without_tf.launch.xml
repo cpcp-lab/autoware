@@ -12,7 +12,7 @@
        control_state diagnostic so that the autonomous mode can become available. -->
   <node pkg="autoware_dummy_diag_publisher" exec="autoware_dummy_diag_publisher_node"
         name="controller_dummy_diag_publisher" output="screen">
-    <param from="/workspace/docker_vnc/controller_dummy_diag.param.yaml"/>
+    <param from="/workspace/docker_vnc/launch/controller_dummy_diag.param.yaml"/>
     <param name="update_rate" value="10.0"/>
   </node>
 </launch>
